@@ -70,7 +70,7 @@ func RunRich(ctx context.Context, cancel context.CancelFunc, jobs []runner.Job, 
 		events:  events,
 		rows:    rows,
 		summary: runner.Summary{Total: len(jobs)},
-	}, tea.WithContext(ctx), tea.WithoutSignalHandler())
+	}, tea.WithoutSignalHandler())
 
 	done := make(chan struct{})
 	defer close(done)

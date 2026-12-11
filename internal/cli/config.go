@@ -12,8 +12,6 @@ const defaultBaseURL = "https://api.pylingual.io"
 
 var ErrUsage = errors.New("usage error")
 
-var ErrHelp = errors.New("help requested")
-
 type Config struct {
 	BaseURL      string
 	Concurrency  int
@@ -43,7 +41,7 @@ func Parse(args []string, stderr io.Writer) (Config, error) {
 	for len(args) > 0 {
 		if err := fs.Parse(args); err != nil {
 			if errors.Is(err, flag.ErrHelp) {
-				return Config{}, ErrHelp
+				return Config{}, err
 			}
 			return Config{}, ErrUsage
 		}

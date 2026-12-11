@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"os"
 	"os/signal"
@@ -20,7 +21,7 @@ import (
 func main() {
 	cfg, err := cli.Parse(os.Args[1:], os.Stderr)
 	if err != nil {
-		if errors.Is(err, cli.ErrHelp) {
+		if errors.Is(err, flag.ErrHelp) {
 			return
 		}
 		if errors.Is(err, cli.ErrUsage) {

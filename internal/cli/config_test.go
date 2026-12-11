@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"errors"
+	"flag"
 	"testing"
 	"time"
 )
@@ -10,8 +11,8 @@ import (
 func TestParseHelp(t *testing.T) {
 	var stderr bytes.Buffer
 	_, err := Parse([]string{"-h"}, &stderr)
-	if !errors.Is(err, ErrHelp) {
-		t.Fatalf("err = %v, want ErrHelp", err)
+	if !errors.Is(err, flag.ErrHelp) {
+		t.Fatalf("err = %v, want flag.ErrHelp", err)
 	}
 	if stderr.Len() == 0 {
 		t.Fatal("help did not write usage")

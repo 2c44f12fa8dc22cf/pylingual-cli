@@ -64,14 +64,14 @@ func main() {
 	} else {
 		summary, err = ui.RunRich(ctx, cancel, discovery.Jobs, events)
 		if err != nil {
-			if errors.Is(err, context.Canceled) {
-				os.Exit(130)
-			}
 			fmt.Fprintf(os.Stderr, "ui error: %v\n", err)
 			os.Exit(1)
 		}
 	}
 
+	if ctx.Err() != nil {
+		os.Exit(130)
+	}
 	if summary.Failed > 0 {
 		os.Exit(1)
 	}

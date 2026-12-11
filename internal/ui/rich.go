@@ -83,22 +83,10 @@ func RunRich(ctx context.Context, cancel context.CancelFunc, jobs []runner.Job, 
 	}()
 
 	final, err := program.Run()
-	if m, ok := final.(model); ok {
-		if m.cancelled || ctx.Err() != nil {
-			return m.summary, context.Canceled
-		}
-		if err != nil {
-			return m.summary, err
-		}
-		return m.summary, nil
-	}
 	if err != nil {
-		if ctx.Err() != nil {
-			return runner.Summary{}, context.Canceled
-		}
 		return runner.Summary{}, err
 	}
-	return runner.Summary{}, fmt.Errorf("unexpected UI model")
+	return final.(model).summary, nil
 }
 
 func (m model) Init() tea.Cmd {

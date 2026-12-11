@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"strings"
 	"time"
 )
 
@@ -41,19 +40,20 @@ func Parse(args []string, stderr io.Writer) (Config, error) {
 		fs.PrintDefaults()
 	}
 
-	normalized, err := normalizeArgs(fs, args)
-	if err != nil {
-		return Config{}, err
-	}
-
-	if err := fs.Parse(normalized); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return Config{}, ErrHelp
+	for len(args) > 0 {
+		if err := fs.Parse(args); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return Config{}, ErrHelp
+			}
+			return Config{}, ErrUsage
 		}
-		return Config{}, ErrUsage
+		if fs.NArg() == 0 {
+			break
+		}
+		cfg.Inputs = append(cfg.Inputs, fs.Arg(0))
+		args = fs.Args()[1:]
 	}
 
-	cfg.Inputs = fs.Args()
 	if len(cfg.Inputs) == 0 {
 		fs.Usage()
 		return Config{}, ErrUsage
@@ -72,50 +72,4 @@ func Parse(args []string, stderr io.Writer) (Config, error) {
 	}
 
 	return cfg, nil
-}
-
-type boolFlag interface {
-	IsBoolFlag() bool
-}
-
-func normalizeArgs(fs *flag.FlagSet, args []string) ([]string, error) {
-	var flags []string
-	var positional []string
-	for i := 0; i < len(args); i++ {
-		arg := args[i]
-		if arg == "--" {
-			positional = append(positional, args[i+1:]...)
-			break
-		}
-		if !strings.HasPrefix(arg, "-") || arg == "-" {
-			positional = append(positional, arg)
-			continue
-		}
-
-		flags = append(flags, arg)
-		name, hasInlineValue := splitFlag(arg)
-		if hasInlineValue {
-			continue
-		}
-		f := fs.Lookup(name)
-		if f == nil {
-			continue
-		}
-		if bf, ok := f.Value.(boolFlag); ok && bf.IsBoolFlag() {
-			continue
-		}
-		if i+1 >= len(args) {
-			return nil, fmt.Errorf("%s requires a value", arg)
-		}
-		i++
-		flags = append(flags, args[i])
-	}
-
-	return append(flags, positional...), nil
-}
-
-func splitFlag(arg string) (string, bool) {
-	trimmed := strings.TrimLeft(arg, "-")
-	name, _, ok := strings.Cut(trimmed, "=")
-	return name, ok
 }

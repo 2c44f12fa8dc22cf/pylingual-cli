@@ -10,11 +10,11 @@ import (
 
 	"github.com/mattn/go-isatty"
 
-	"github.com/cold/pylingual-cli/internal/api"
-	"github.com/cold/pylingual-cli/internal/cli"
-	"github.com/cold/pylingual-cli/internal/files"
-	"github.com/cold/pylingual-cli/internal/runner"
-	"github.com/cold/pylingual-cli/internal/ui"
+	"github.com/stylings/pylingual-cli/internal/api"
+	"github.com/stylings/pylingual-cli/internal/cli"
+	"github.com/stylings/pylingual-cli/internal/files"
+	"github.com/stylings/pylingual-cli/internal/runner"
+	"github.com/stylings/pylingual-cli/internal/ui"
 )
 
 func main() {

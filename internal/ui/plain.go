@@ -5,7 +5,7 @@ import (
 	"io"
 	"path/filepath"
 
-	"github.com/cold/pylingual-cli/internal/runner"
+	"github.com/stylings/pylingual-cli/internal/runner"
 )
 
 func RunPlain(out io.Writer, jobs []runner.Job, events <-chan runner.Event) runner.Summary {

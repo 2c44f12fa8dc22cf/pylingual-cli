@@ -11,7 +11,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/cold/pylingual-cli/internal/runner"
+	"github.com/stylings/pylingual-cli/internal/runner"
 )
 
 type eventMsg runner.Event

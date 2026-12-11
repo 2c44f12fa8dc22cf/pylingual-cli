@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/cold/pylingual-cli/internal/runner"
+	"github.com/stylings/pylingual-cli/internal/runner"
 )
 
 type Discovery struct {

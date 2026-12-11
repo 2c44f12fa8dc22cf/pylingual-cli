@@ -1,4 +1,4 @@
-module github.com/cold/pylingual-cli
+module github.com/stylings/pylingual-cli
 
 go 1.23.5
 

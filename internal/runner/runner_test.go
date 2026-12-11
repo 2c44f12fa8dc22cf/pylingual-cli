@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cold/pylingual-cli/internal/api"
+	"github.com/stylings/pylingual-cli/internal/api"
 )
 
 type fakeClient struct {

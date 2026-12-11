@@ -87,9 +87,14 @@ func NewClient(cfg Config) *Client {
 }
 
 func (c *Client) Upload(ctx context.Context, path string) (*UploadResponse, error) {
+	form, contentType, err := uploadForm(path)
+	if err != nil {
+		return nil, err
+	}
+
 	var out *UploadResponse
-	err := retry(ctx, func() error {
-		resp, err := c.uploadOnce(ctx, path)
+	err = retry(ctx, func() error {
+		resp, err := c.uploadOnce(ctx, form, contentType)
 		if err != nil {
 			return err
 		}
@@ -127,36 +132,40 @@ func doGet[T any](c *Client, ctx context.Context, path, identifier string) (*T, 
 	return out, err
 }
 
-func (c *Client) uploadOnce(ctx context.Context, path string) (*UploadResponse, error) {
+func uploadForm(path string) ([]byte, string, error) {
 	filename := filepath.Base(path)
 
 	var buf bytes.Buffer
 	writer := multipart.NewWriter(&buf)
 	fileWriter, err := writer.CreateFormFile("file", filename)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	defer file.Close()
 	if _, err := io.Copy(fileWriter, file); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	if err := writer.WriteField("fileName", filename); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	if err := writer.Close(); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/upload", &buf)
+	return buf.Bytes(), writer.FormDataContentType(), nil
+}
+
+func (c *Client) uploadOnce(ctx context.Context, form []byte, contentType string) (*UploadResponse, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/upload", bytes.NewReader(form))
 	if err != nil {
 		return nil, err
 	}
 	c.applyHeaders(req)
-	req.Header.Set("Content-Type", writer.FormDataContentType())
+	req.Header.Set("Content-Type", contentType)
 
 	resp, err := c.http.Do(req)
 	if err != nil {
@@ -227,7 +236,7 @@ func retry(ctx context.Context, fn func() error) error {
 			return nil
 		}
 		last = err
-		if !isTransient(err) || attempt == defaultAttempts {
+		if ctx.Err() != nil || !isTransient(err) || attempt == defaultAttempts {
 			return err
 		}
 
@@ -242,13 +251,10 @@ func retry(ctx context.Context, fn func() error) error {
 }
 
 func isTransient(err error) bool {
-	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-		return false
-	}
 	var status statusError
 	if errors.As(err, &status) {
 		return status.code == http.StatusTooManyRequests || status.code >= 500
 	}
 	var netErr net.Error
-	return errors.As(err, &netErr) && netErr.Timeout()
+	return errors.As(err, &netErr) || errors.Is(err, io.ErrUnexpectedEOF)
 }

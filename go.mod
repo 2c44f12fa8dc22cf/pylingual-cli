@@ -1,6 +1,6 @@
 module github.com/stylings/pylingual-cli
 
-go 1.23.5
+go 1.27.5
 
 require (
 	github.com/charmbracelet/bubbles v0.20.0

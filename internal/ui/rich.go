@@ -210,6 +210,7 @@ func (m model) visibleRows() ([]rowState, int) {
 func (m model) renderRow(row rowState) string {
 	icon := m.spinner.View()
 	style := activeStyle
+	end := row.updatedAt
 	switch row.status {
 	case runner.StatusQueued:
 		icon = " "
@@ -223,11 +224,13 @@ func (m model) renderRow(row rowState) string {
 	case runner.StatusFailed:
 		icon = "x"
 		style = failStyle
+	default:
+		end = time.Now()
 	}
 
 	elapsed := ""
 	if !row.startedAt.IsZero() {
-		elapsed = fmt.Sprintf(" %s", mutedStyle.Render(time.Since(row.startedAt).Round(time.Second).String()))
+		elapsed = fmt.Sprintf(" %s", mutedStyle.Render(end.Sub(row.startedAt).Round(time.Second).String()))
 	}
 
 	detail := row.stage

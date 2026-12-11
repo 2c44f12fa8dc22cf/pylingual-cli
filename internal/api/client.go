@@ -121,15 +121,8 @@ func doGet[T any](c *Client, ctx context.Context, path, identifier string) (*T, 
 			return err
 		}
 		defer resp.Body.Close()
-		if err := checkStatus(resp); err != nil {
-			return err
-		}
-		var decoded T
-		if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
-			return err
-		}
-		out = &decoded
-		return nil
+		out, err = decodeResponse[T](resp, path)
+		return err
 	})
 	return out, err
 }
@@ -170,25 +163,44 @@ func (c *Client) uploadOnce(ctx context.Context, path string) (*UploadResponse, 
 		return nil, err
 	}
 	defer resp.Body.Close()
-	if err := checkStatus(resp); err != nil {
+	decoded, err := decodeResponse[UploadResponse](resp, "upload")
+	if err != nil {
 		return nil, err
-	}
-
-	var decoded UploadResponse
-	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
-		return nil, err
-	}
-	if !decoded.Success {
-		if decoded.Message != "" {
-			message := strings.TrimSuffix(decoded.Message, ".")
-			if message != "" {
-				return nil, errors.New(message)
-			}
-		}
-		return nil, fmt.Errorf("upload failed")
 	}
 	if decoded.Identifier == "" {
 		return nil, fmt.Errorf("upload response missing identifier")
+	}
+	return decoded, nil
+}
+
+// decodeResponse also checks the success field, since the API can report
+// failures with HTTP 200.
+func decodeResponse[T any](resp *http.Response, endpoint string) (*T, error) {
+	if err := checkStatus(resp); err != nil {
+		return nil, err
+	}
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var result struct {
+		Message string `json:"message"`
+		Success bool   `json:"success"`
+	}
+	if err := json.Unmarshal(body, &result); err != nil {
+		return nil, err
+	}
+	if !result.Success {
+		if message := strings.TrimSuffix(result.Message, "."); message != "" {
+			return nil, errors.New(message)
+		}
+		return nil, fmt.Errorf("%s failed", endpoint)
+	}
+
+	var decoded T
+	if err := json.Unmarshal(body, &decoded); err != nil {
+		return nil, err
 	}
 	return &decoded, nil
 }

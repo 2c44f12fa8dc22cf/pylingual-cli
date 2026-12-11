@@ -182,8 +182,6 @@ func (c *Client) uploadOnce(ctx context.Context, form []byte, contentType string
 	return decoded, nil
 }
 
-// decodeResponse also checks the success field, since the API can report
-// failures with HTTP 200.
 func decodeResponse[T any](resp *http.Response, endpoint string) (*T, error) {
 	if err := checkStatus(resp); err != nil {
 		return nil, err

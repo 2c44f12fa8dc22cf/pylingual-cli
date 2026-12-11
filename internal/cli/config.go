@@ -74,8 +74,6 @@ func Parse(args []string, stderr io.Writer) (Config, error) {
 	return cfg, nil
 }
 
-// boolFlag matches the unexported interface flag.Value implementations use
-// to mark themselves as not needing a value (see flag package docs).
 type boolFlag interface {
 	IsBoolFlag() bool
 }
@@ -101,7 +99,7 @@ func normalizeArgs(fs *flag.FlagSet, args []string) ([]string, error) {
 		}
 		f := fs.Lookup(name)
 		if f == nil {
-			continue // unknown flag; fs.Parse will report the error
+			continue
 		}
 		if bf, ok := f.Value.(boolFlag); ok && bf.IsBoolFlag() {
 			continue
